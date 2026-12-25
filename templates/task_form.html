@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ 'Sửa công việc' if edit else 'Tạo nhắc việc' }}</h1>
+  <a class="btn" href="{{ url_for('task_detail', tid=tid) if edit else url_for('index') }}">Huỷ</a>
+</div>
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Tên công việc *
+    <input name="title" value="{{ t.title or '' }}" required maxlength="200" placeholder="VD: Gửi báo cáo doanh thu tháng 12">
+  </label>
+  <label>Mô tả chi tiết
+    <textarea name="description" rows="6" placeholder="Nội dung cụ thể, các bước cần làm, link tài liệu…">{{ t.description or '' }}</textarea>
+  </label>
+  <div class="grid3">
+    <label>Hạn chót *
+      <input type="datetime-local" name="due_at" value="{{ t.due_at or '' }}" required>
+    </label>
+    <label>Nhắc trước
+      <select name="remind_before_min">
+        {% for v, txt in remind_options %}
+        <option value="{{ v }}" {{ 'selected' if (t.remind_before_min|string) == (v|string) }}>{{ txt }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Lặp lại
+      <select name="repeat">
+        {% for k, txt in REPEATS.items() %}
+        <option value="{{ k }}" {{ 'selected' if t.repeat == k }}>{{ txt }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <fieldset>
+    <legend>Người nhận *</legend>
+    {% if people %}
+    <div class="people-pick">
+      {% for p in people %}
+      <label class="pick">
+        <input type="checkbox" name="people" value="{{ p.email|lower }}" {{ 'checked' if p.email|lower in selected }}>
+        <span><b>{{ p.name or p.email }}</b>{% if p.name %}<small>{{ p.email }}</small>{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <label class="mt">Thêm email khác (cách nhau bởi dấu phẩy hoặc xuống dòng)
+      <textarea name="extra_emails" rows="2" placeholder="nguyenvana@gmail.com, tranthib@congty.vn">{{ t.extra_emails or '' }}</textarea>
+    </label>
+    <p class="small muted">Email mới sẽ được tự động lưu vào Danh bạ. Mỗi người nhận một link riêng để xem việc và bấm Hoàn thành.</p>
+  </fieldset>
+
+  <button class="btn primary">{{ 'Lưu thay đổi' if edit else 'Tạo & gửi email' }}</button>
+</form>
+{% endblock %}

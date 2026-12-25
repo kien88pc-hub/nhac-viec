@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a href="{{ url_for('index') }}" class="small">← Danh sách</a>
+    <h1>{{ t.title }}</h1>
+  </div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('task_sync_calendar', tid=t.id) }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn">📅 Đồng bộ Calendar</button>
+    </form>
+    <form method="post" action="{{ url_for('task_remind', tid=t.id) }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn" {{ 'disabled' if status == 'done' }}>📧 Nhắc lại ngay</button>
+    </form>
+    <a class="btn" href="{{ url_for('task_edit', tid=t.id) }}">Sửa</a>
+    <form method="post" action="{{ url_for('task_delete', tid=t.id) }}" class="inline" onsubmit="return confirm('Xoá công việc này?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn danger">Xoá</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="meta">
+    <span class="badge {{ status }}">{{ {'open':'Đang làm','overdue':'Quá hạn','done':'Hoàn thành'}[status] }}</span>
+    <span>⏰ Hạn: <b>{{ t.due_at|dt }}</b></span>
+    {% if t.remind_before_min %}<span>🔔 Nhắc trước {{ t.remind_before_min }} phút</span>{% endif %}
+    {% if t.repeat != 'none' %}<span>🔁 {{ REPEATS[t.repeat] }}</span>{% endif %}
+  </div>
+  {% if t.description %}<div class="desc">{{ t.description }}</div>{% else %}<p class="muted">Không có mô tả.</p>{% endif %}
+</div>
+
+<h2>Người thực hiện ({{ assigns|selectattr('done_at')|list|length }}/{{ assigns|length }} hoàn thành)</h2>
+<div class="card table-wrap">
+<table>
+  <thead><tr><th>Người nhận</th><th>Trạng thái</th><th>Google Calendar</th><th>Ghi chú</th><th>Link riêng</th><th></th></tr></thead>
+  <tbody>
+  {% for a in assigns %}
+    <tr>
+      <td><b>{{ a.name or a.email }}</b>{% if a.name %}<br><small class="muted">{{ a.email }}</small>{% endif %}</td>
+      <td>{% if a.done_at %}<span class="badge done">✔ {{ a.done_at|dt }}</span>{% else %}<span class="badge open">Chưa xong</span>{% endif %}</td>
+      <td class="small">
+        {% if a.gcal_mode == 'direct' %}<span class="badge done">📅 Đã ghi thẳng</span>
+        {% elif a.gcal_mode == 'invite' %}<span class="badge open">📅 Đã đẩy lịch</span>
+        {% elif a.gcal_mode == 'error' %}<span class="badge overdue">⚠ Lỗi</span><br><small class="err">{{ a.gcal_error }}</small>
+        {% else %}<span class="muted">—</span>{% endif %}
+      </td>
+      <td class="small">{{ a.note or '' }}</td>
+      <td><a class="small" href="{{ url_for('public_task', token=a.token) }}" target="_blank">Mở trang việc ↗</a></td>
+      <td>
+        <form method="post" action="{{ url_for('assignment_toggle', aid=a.id) }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn small">{{ 'Bỏ hoàn thành' if a.done_at else 'Đánh dấu xong' }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Email đã gửi</h2>
+<div class="card table-wrap">
+{% if logs %}
+<table>
+  <thead><tr><th>Thời gian</th><th>Tới</th><th>Tiêu đề</th><th>Trạng thái</th></tr></thead>
+  <tbody>
+  {% for e in logs %}
+    <tr>
+      <td class="small">{{ e.created_at }}</td><td class="small">{{ e.to_email }}</td>
+      <td><a href="{{ url_for('email_view', eid=e.id) }}" target="_blank">{{ e.subject }}</a></td>
+      <td><span class="badge st-{{ e.status }}">{{ e.status }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">Chưa có email nào (đang chờ bộ lập lịch gửi trong vài giây).</p>{% endif %}
+</div>
+{% endblock %}

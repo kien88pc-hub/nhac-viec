@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Hộp thư đi</h1>
+<form method="post" action="{{ url_for('email_test') }}" class="card form row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="to" type="email" placeholder="Gửi email thử tới…" value="{{ config.ADMIN_EMAIL }}">
+  <button class="btn">Gửi thử</button>
+</form>
+<div class="card table-wrap">
+<table>
+  <thead><tr><th>Thời gian</th><th>Tới</th><th>Tiêu đề</th><th>Loại</th><th>Trạng thái</th></tr></thead>
+  <tbody>
+  {% for e in rows %}
+    <tr>
+      <td class="small">{{ e.created_at }}</td>
+      <td class="small">{{ e.to_email }}</td>
+      <td><a href="{{ url_for('email_view', eid=e.id) }}" target="_blank">{{ e.subject }}</a>
+        {% if e.error %}<br><small class="err">{{ e.error }}</small>{% endif %}</td>
+      <td class="small">{{ e.kind }}</td>
+      <td><span class="badge st-{{ e.status }}">{{ e.status }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Chưa có email nào.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

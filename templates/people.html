@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Danh bạ</h1>
+<form method="post" class="card form row">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="action" value="add">
+  <input name="name" placeholder="Họ tên">
+  <input name="email" type="email" placeholder="email@congty.vn" required>
+  <button class="btn primary">Thêm / Cập nhật</button>
+</form>
+<div class="card table-wrap">
+<table>
+  <thead><tr><th>Họ tên</th><th>Email</th><th>Việc chưa xong</th><th></th></tr></thead>
+  <tbody>
+  {% for p in people %}
+    <tr>
+      <td>{{ p.name or '—' }}</td><td>{{ p.email }}</td><td>{{ p.open_count }}</td>
+      <td>
+        <form method="post" class="inline" onsubmit="return confirm('Xoá {{ p.email }} khỏi danh bạ?')">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="id" value="{{ p.id }}">
+          <button class="btn small danger">Xoá</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">Chưa có ai. Thêm người ở form phía trên.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

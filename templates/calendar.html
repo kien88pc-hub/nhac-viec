@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Google Calendar tự động · Nhắc việc{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>📅 Tự động đẩy vào Google Calendar của Team</h1>
+    <p class="muted" style="margin:4px 0 0">Khi tạo/sửa/xoá/hoàn thành việc, hệ thống tự tạo &amp; cập nhật sự kiện trên Google Calendar của từng người nhận mà không cần bấm nút trong email.</p>
+  </div>
+  {% if gcal_enabled %}
+  <form method="post" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="sync_open">
+    <button class="btn">🔄 Đồng bộ các việc chưa xong</button>
+  </form>
+  {% endif %}
+</div>
+
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="action" value="save">
+  <div class="meta">
+    <span>Trạng thái:
+      {% if gcal_enabled %}<span class="badge done">✔ Đã bật tự động đồng bộ</span>
+      {% else %}<span class="badge overdue">Chưa kết nối</span>{% endif %}
+    </span>
+  </div>
+  <label>URL Web App của Google Apps Script
+    <input name="webhook_url" value="{{ webhook_url }}" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+  </label>
+  <label class="pick" style="max-width:520px;margin-bottom:14px!important">
+    <input type="checkbox" name="send_invites" value="1" {{ 'checked' if send_invites }}>
+    <span>Gửi thông báo lời mời chuẩn từ Google Calendar (giúp đồng bộ lịch cho người chưa chia sẻ lịch)</span>
+  </label>
+  <button class="btn primary">Lưu &amp; Kiểm tra kết nối</button>
+</form>
+
+<h2>Bước 1 — Cài cầu nối Google Calendar (chỉ làm 1 lần trên tài khoản {{ sender_email }})</h2>
+<div class="card">
+  <ol style="line-height:1.8;padding-left:20px;margin-top:0">
+    <li>Đăng nhập <b>{{ sender_email }}</b>, mở <a href="https://script.google.com/home/start" target="_blank"><b>script.google.com</b> ↗</a> → bấm <b>Dự án mới (New project)</b>.</li>
+    <li>Xoá hết mã mặc định trong khung soạn thảo, bấm nút <b>Sao chép mã</b> bên dưới rồi dán vào.</li>
+    <li>Ở thanh trên cùng, chọn hàm <code>authorize</code> rồi bấm <b>▶ Chạy (Run)</b> → bấm <b>Xem lại quyền → Nâng cao (Advanced) → Đi tới dự án → Cho phép (Allow)</b> để cấp quyền Lịch.</li>
+    <li>Bấm nút xanh <b>Triển khai (Deploy) → Triển khai mới (New deployment)</b>:
+      <ul>
+        <li>Bấm biểu tượng bánh răng ⚙️ cạnh <i>Chọn loại</i> → chọn <b>Ứng dụng web (Web app)</b>.</li>
+        <li><b>Thực thi dưới dạng (Execute as):</b> <i>Tôi ({{ sender_email }})</i>.</li>
+        <li><b>Ai có quyền truy cập (Who has access):</b> chọn <b>Bất kỳ ai (Anyone)</b> <i>(bắt buộc để server local gọi được; mã đã được bảo vệ bằng khoá bí mật riêng bên dưới)</i>.</li>
+      </ul>
+    </li>
+    <li>Bấm <b>Triển khai</b> → copy đường dẫn <code>https://script.google.com/macros/s/.../exec</code> dán vào ô phía trên và bấm <b>Lưu &amp; Kiểm tra kết nối</b>.</li>
+  </ol>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <b class="small">Mã Google Apps Script (đã điền sẵn khoá bí mật của máy bạn):</b>
+    <button type="button" class="btn small" onclick="navigator.clipboard.writeText(document.getElementById('gs').value);this.textContent='✔ Đã sao chép'">📋 Sao chép mã</button>
+  </div>
+  <textarea id="gs" rows="12" readonly style="font-family:Consolas,monospace;font-size:12px;background:#111827;color:#e5e7eb">{{ script_code }}</textarea>
+</div>
+
+<h2>Bước 2 — Để lịch của thành viên trong Team tự hiện 100% không cần bấm xác nhận</h2>
+<div class="card" style="line-height:1.7">
+  <p style="margin-top:0">Google có bộ lọc chống spam lịch cho Gmail cá nhân. Để sự kiện <b>tự động xuất hiện ngay trên điện thoại/máy tính</b> của từng người trong team mà không cần bấm bất kỳ nút nào, chọn <b>1 trong 2 cách</b> (mỗi người chỉ làm 1 lần duy nhất):</p>
+  <ul>
+    <li><b>Cách 1 — Tự động tuyệt đối (Khuyên dùng cho nội bộ team):</b> Thành viên mở <a href="https://calendar.google.com/calendar/r/settings" target="_blank">Cài đặt Google Calendar ↗</a> → chọn lịch của mình ở cột trái → mục <i>Chia sẻ với những người cụ thể</i> → Thêm <code>{{ sender_email }}</code> với quyền <b>Thay đổi sự kiện</b>. Khi đó hệ thống sẽ <b>ghi thẳng sự kiện vào lịch của họ</b> (hiện trạng thái <span class="badge done">📅 Đã ghi thẳng</span>).</li>
+    <li><b>Cách 2 — Không cần chia sẻ lịch:</b> Thành viên mở <a href="https://calendar.google.com/calendar/r/settings" target="_blank">Cài đặt Google Calendar ↗</a> → <i>Cài đặt sự kiện</i> → mục <b>Thêm lời mời vào lịch của tôi</b> chọn <b>Từ tất cả mọi người</b> (hoặc lưu <code>{{ sender_email }}</code> vào Danh bạ Google / từng gửi mail qua lại với <code>{{ sender_email }}</code>).</li>
+  </ul>
+</div>
+{% endblock %}

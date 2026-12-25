@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ a.title }} · Nhắc việc{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div class="card public {{ 'is-done' if a.done_at else ('is-overdue' if overdue) }}">
+  <div class="muted small">Xin chào {{ a.name or a.email }}, đây là công việc của bạn:</div>
+  <h1>{{ a.title }}</h1>
+  <div class="meta">
+    {% if a.done_at %}<span class="badge done">✔ Đã hoàn thành lúc {{ a.done_at|dt }}</span>
+    {% elif overdue %}<span class="badge overdue">Quá hạn</span>
+    {% else %}<span class="badge open">Chưa hoàn thành</span>{% endif %}
+    <span>⏰ Hạn chót: <b>{{ a.due_at|dt }}</b></span>
+    {% if a.repeat != 'none' %}<span>🔁 {{ REPEATS[a.repeat] }}</span>{% endif %}
+  </div>
+
+  {% if a.description %}<div class="desc">{{ a.description }}</div>{% endif %}
+
+  {% if others %}
+  <div class="small muted mt">Cùng thực hiện:
+    {% for o in others %}<span class="chip {{ 'ok' if o.done_at }}">{{ o.name or o.email }}{{ ' ✔' if o.done_at }}</span>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if a.done_at %}
+    {% if a.note %}<p class="mt"><b>Ghi chú của bạn:</b> {{ a.note }}</p>{% endif %}
+    <form method="post" class="mt">
+      <input type="hidden" name="action" value="undo">
+      <button class="btn">↩ Chưa xong, mở lại</button>
+    </form>
+  {% else %}
+    <form method="post" class="mt">
+      <input type="hidden" name="action" value="done">
+      <textarea name="note" rows="2" placeholder="Ghi chú kết quả (không bắt buộc)…"></textarea>
+      <button class="btn success big block">✔ Hoàn thành</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

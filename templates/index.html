@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Công việc</h1>
+  <a class="btn primary" href="{{ url_for('task_new') }}">+ Tạo nhắc việc</a>
+</div>
+
+<div class="stats">
+  <a href="?f=open" class="stat {{ 'sel' if flt=='open' }}"><b>{{ counts.open }}</b><span>Đang làm</span></a>
+  <a href="?f=overdue" class="stat red {{ 'sel' if flt=='overdue' }}"><b>{{ counts.overdue }}</b><span>Quá hạn</span></a>
+  <a href="?f=done" class="stat green {{ 'sel' if flt=='done' }}"><b>{{ counts.done }}</b><span>Hoàn thành</span></a>
+</div>
+
+<form class="toolbar" method="get">
+  <select name="f" onchange="this.form.submit()">
+    <option value="active" {{ 'selected' if flt=='active' }}>Chưa xong</option>
+    <option value="open" {{ 'selected' if flt=='open' }}>Đang làm</option>
+    <option value="overdue" {{ 'selected' if flt=='overdue' }}>Quá hạn</option>
+    <option value="done" {{ 'selected' if flt=='done' }}>Hoàn thành</option>
+    <option value="all" {{ 'selected' if flt=='all' }}>Tất cả</option>
+  </select>
+  <input type="search" name="q" value="{{ q }}" placeholder="Tìm theo tên việc hoặc email…">
+</form>
+
+{% if not items %}
+  <div class="card empty">Chưa có công việc nào. <a href="{{ url_for('task_new') }}">Tạo nhắc việc đầu tiên →</a></div>
+{% endif %}
+<div class="list">
+{% for it in items %}
+  <a class="task-row {{ it.status }}" href="{{ url_for('task_detail', tid=it.t.id) }}">
+    <div class="task-main">
+      <div class="task-title">{{ it.t.title }}
+        {% if it.t.repeat != 'none' %}<span class="tag">🔁 {{ REPEATS[it.t.repeat] }}</span>{% endif %}
+      </div>
+      <div class="muted small">
+        {% for a in it.assigns[:4] %}<span class="chip {{ 'ok' if a.done_at }}">{{ a.name or a.email }}</span>{% endfor %}
+        {% if it.assigns|length > 4 %}<span class="chip">+{{ it.assigns|length - 4 }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="task-side">
+      <span class="badge {{ it.status }}">{{ {'open':'Đang làm','overdue':'Quá hạn','done':'Hoàn thành'}[it.status] }}</span>
+      <div class="small muted">⏰ {{ it.t.due_at|dt }}</div>
+      <div class="progress"><i style="width: {{ (100 * it.done / (it.assigns|length or 1))|round }}%"></i></div>
+      <div class="small muted">{{ it.done }}/{{ it.assigns|length }} xong</div>
+    </div>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}

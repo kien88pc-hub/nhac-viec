@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập · Nhắc việc{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div class="card center">
+  <h1>✅ Nhắc việc</h1>
+  <p class="muted">Đăng nhập quản trị</p>
+  <form method="post">
+    <input type="password" name="password" placeholder="Mật khẩu" autofocus required>
+    <button class="btn primary block">Đăng nhập</button>
+  </form>
+</div>
+{% endblock %}
