@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden">
+    <tr><td style="background:{{ info.color }};color:#ffffff;padding:18px 24px;font-size:16px;font-weight:bold">{{ info.heading }}</td></tr>
+    <tr><td style="padding:24px">
+      <p style="margin:0 0 8px;color:#6b7280;font-size:14px">Xin chào {{ a.name or a.email }},</p>
+      <h2 style="margin:0 0 12px;font-size:20px">{{ a.title }}</h2>
+      <p style="margin:0 0 16px;font-size:15px">⏰ Hạn chót: <b>{{ a.due_at|dt }}</b></p>
+      {% if a.description %}
+      <div style="white-space:pre-wrap;background:#f9fafb;border-left:4px solid {{ info.color }};padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:20px">{{ a.description }}</div>
+      {% endif %}
+      <a href="{{ link }}" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;font-size:15px">Xem chi tiết &amp; bấm Hoàn thành</a>
+      {% if auto_gcal %}
+      <p style="margin:14px 0 0;color:#166534;font-size:13px">📅 Sự kiện này đã được tự động đồng bộ vào Google Calendar của bạn.</p>
+      {% else %}
+      <a href="{{ gcal }}" style="display:inline-block;margin-left:8px;background:#ffffff;color:#1a73e8;border:1px solid #1a73e8;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:bold;font-size:15px">📅 Thêm vào Google Calendar</a>
+      {% endif %}
+      <p style="margin:20px 0 0;color:#9ca3af;font-size:12px">Nếu nút không bấm được, hãy mở link: <br><a href="{{ link }}" style="color:#6b7280">{{ link }}</a></p>
+    </td></tr>
+  </table>
+</body></html>
