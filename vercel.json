@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 60
+    }
+  },
+  "schedules": {
+    "reminder-tick": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "path": "/api/cron",
+      "requestMethod": "GET"
+    }
+  }
+}
